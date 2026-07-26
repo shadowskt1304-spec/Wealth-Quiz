@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Wealth Management Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: #0F0F0F;
+    color: #F0F0F0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 620px;
+  }
+
+  .progress-wrap {
+    width: 100%;
+    height: 4px;
+    background-color: #2A2A2A;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background-color: #C9A96E;
+    transition: width 0.2s ease;
+  }
+
+  .card {
+    background-color: #1A1A1A;
+    border: 1px solid #2A2A2A;
+    border-radius: 16px;
+    padding: 40px 32px;
+  }
+
+  .screen {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .screen.active {
+    display: block;
+    opacity: 1;
+  }
+
+  .step-label {
+    color: #888888;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.35;
+    margin-bottom: 28px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option-btn {
+    background-color: #1A1A1A;
+    border: 1px solid #2A2A2A;
+    color: #F0F0F0;
+    padding: 18px 20px;
+    border-radius: 12px;
+    font-size: 16px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    width: 100%;
+  }
+
+  .option-btn:hover {
+    background-color: #242424;
+  }
+
+  .option-btn.selected {
+    background-color: #242424;
+    border-color: #C9A96E;
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-top: 24px;
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: #888888;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 8px 0;
+  }
+
+  .back-btn:hover {
+    color: #F0F0F0;
+  }
+
+  /* Result Screen */
+  #result-screen {
+    text-align: left;
+  }
+
+  .result-eyebrow {
+    color: #C9A96E;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  .result-headline {
+    font-size: 22px;
+    color: #888888;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .result-subheadline {
+    font-size: 28px;
+    font-weight: 700;
+    color: #F0F0F0;
+    margin-bottom: 18px;
+  }
+
+  .price-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .price-old {
+    color: #888888;
+    font-size: 18px;
+    text-decoration: line-through;
+  }
+
+  .price-new {
+    color: #C9A96E;
+    font-size: 26px;
+    font-weight: 700;
+  }
+
+  .price-badge {
+    background-color: rgba(201, 169, 110, 0.15);
+    color: #C9A96E;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.03em;
+  }
+
+  .result-explanation {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #cfcfcf;
+    margin-bottom: 28px;
+  }
+
+  .included-title {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #888888;
+    margin-bottom: 14px;
+  }
+
+  .included-list {
+    list-style: none;
+    margin-bottom: 32px;
+  }
+
+  .included-list li {
+    padding: 12px 0;
+    border-bottom: 1px solid #2A2A2A;
+    font-size: 15px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .included-list li:last-child {
+    border-bottom: none;
+  }
+
+  .check {
+    color: #C9A96E;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .cta-btn {
+    display: block;
+    width: 100%;
+    background-color: #C9A96E;
+    color: #0F0F0F;
+    border: none;
+    padding: 18px 20px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+
+  .cta-btn:hover {
+    background-color: #d9bb84;
+  }
+
+  .view-others {
+    text-align: center;
+    font-size: 13px;
+    color: #888888;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .view-others:hover {
+    color: #F0F0F0;
+  }
+
+  footer {
+    margin-top: 24px;
+    text-align: center;
+    color: #555555;
+    font-size: 11.5px;
+    line-height: 1.6;
+    max-width: 620px;
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 28px 20px; }
+    .question-text { font-size: 20px; }
+    .result-subheadline { font-size: 22px; }
+    .price-new { font-size: 22px; }
+    .price-old { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="progress-wrap">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="card">
+
+    <!-- Question 1 -->
+    <div class="screen active" id="screen-1">
+      <div class="step-label">Step 1 of 4</div>
+      <div class="question-text">What's your main financial goal right now?</div>
+      <div class="options" id="options-1">
+        <button class="option-btn" data-value="build long-term wealth">Build long-term wealth</button>
+        <button class="option-btn" data-value="get my spending under control">Get my spending under control</button>
+        <button class="option-btn" data-value="secure my family's finances">Secure my family's finances</button>
+        <button class="option-btn" data-value="grow my investments smartly">Grow my investments smartly</button>
+      </div>
+    </div>
+
+    <!-- Question 2 -->
+    <div class="screen" id="screen-2">
+      <div class="step-label">Step 2 of 4</div>
+      <div class="question-text">What's your biggest financial frustration?</div>
+      <div class="options" id="options-2">
+        <button class="option-btn" data-value="juggling too many finance apps">Juggling too many finance apps</button>
+        <button class="option-btn" data-value="not knowing where my money goes">Not knowing where my money goes</button>
+        <button class="option-btn" data-value="debt that keeps piling up">Debt that keeps piling up</button>
+        <button class="option-btn" data-value="disorganized investment tracking">Disorganized investment tracking</button>
+      </div>
+      <div class="nav-row">
+        <button class="back-btn" data-back="1">Back</button>
+      </div>
+    </div>
+
+    <!-- Question 3 - Segmentation -->
+    <div class="screen" id="screen-3">
+      <div class="step-label">Step 3 of 4</div>
+      <div class="question-text">Which best describes your life stage?</div>
+      <div class="options" id="options-3">
+        <button class="option-btn" data-variation="youth">Just starting out on my own</button>
+        <button class="option-btn" data-variation="family">Managing a household and family</button>
+        <button class="option-btn" data-variation="investors">Focused on growing investments</button>
+      </div>
+      <div class="nav-row">
+        <button class="back-btn" data-back="2">Back</button>
+      </div>
+    </div>
+
+    <!-- Question 4 -->
+    <div class="screen" id="screen-4">
+      <div class="step-label">Step 4 of 4</div>
+      <div class="question-text">How ready are you to take control of your finances?</div>
+      <div class="options" id="options-4">
+        <button class="option-btn" data-value="ready to start today">Ready to start today</button>
+        <button class="option-btn" data-value="very motivated and exploring options">Very motivated, exploring options</button>
+        <button class="option-btn" data-value="just researching for now">Just researching for now</button>
+      </div>
+      <div class="nav-row">
+        <button class="back-btn" data-back="3">Back</button>
+      </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div class="screen" id="result-screen">
+      <div class="result-eyebrow">Your Recommendation</div>
+      <div class="result-headline">Your Personalized Wealth Management Plan</div>
+      <div class="result-subheadline" id="resultTitle"></div>
+
+      <div class="price-row">
+        <span class="price-old">$39.99</span>
+        <span class="price-new">$19.99</span>
+        <span class="price-badge">50% OFF</span>
+      </div>
+
+      <div class="result-explanation" id="resultExplanation"></div>
+
+      <div class="included-title">What's Included</div>
+      <ul class="included-list" id="resultBullets"></ul>
+
+      <button class="cta-btn" id="ctaBtn">Get My Plan</button>
+      <div class="view-others" id="viewOthers">View other Wealth Blueprint editions</div>
+    </div>
+
+  </div>
+
+  <footer>
+    Disclaimer: This tool is for educational and organizational purposes only and does not constitute financial, investment, tax, or legal advice. Please consult a qualified professional for guidance specific to your situation.
+  </footer>
+</div>
+
+<script>
+  const totalSteps = 4;
+  let currentStep = 1;
+  const answers = { q1: '', q2: '', q3: '', q4: '' };
+
+  const progressFill = document.getElementById('progressFill');
+
+  function goToScreen(stepNum) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    if (stepNum === 'result') {
+      document.getElementById('result-screen').classList.add('active');
+      progressFill.style.width = '100%';
+    } else {
+      document.getElementById('screen-' + stepNum).classList.add('active');
+      currentStep = stepNum;
+      progressFill.style.width = ((stepNum-1)/totalSteps*100) + '%';
+    }
+    window.scrollTo(0,0);
+  }
+
+  // Option selection logic — auto-advance on click
+  [1,2,3,4].forEach(step => {
+    const container = document.getElementById('options-' + step);
+
+    container.querySelectorAll('.option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+
+        if (step === 3) {
+          answers.q3 = btn.getAttribute('data-variation');
+        } else {
+          answers['q' + step] = btn.getAttribute('data-value');
+        }
+
+        setTimeout(() => {
+          if (step < 4) {
+            goToScreen(step + 1);
+          } else {
+            showResult();
+          }
+        }, 280);
+      });
+    });
+  });
+
+  document.querySelectorAll('.back-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const back = parseInt(btn.getAttribute('data-back'));
+      goToScreen(back);
+    });
+  });
+
+  const variationData = {
+    youth: {
+      title: "The Wealth Blueprint: Youth Edition",
+      link: "https://shadowskrypt.gumroad.com/l/lpkuxu",
+      bullets: [
+        "Simple budgeting dashboard built for beginners",
+        "Automated savings planner to build your first fund",
+        "Debt payoff calculator for loans & credit cards",
+        "Goal tracker to build strong financial habits early"
+      ],
+      explanation: (q1,q2,q4) =>
+        `Based on your goal to ${q1} and your frustration with ${q2}, the Youth Edition is built exactly for where you are right now. Since you're ${q4}, this plan gives you simple, beginner-friendly tools to start building wealth immediately — without the overwhelm of complex features you don't need yet. It's designed to help you form strong money habits from day one.`
+    },
+    family: {
+      title: "The Wealth Blueprint: Family Edition",
+      link: "https://shadowskrypt.gumroad.com/l/wlhafl",
+      bullets: [
+        "Household budgeting for multiple income streams",
+        "Bill reminders & subscription management for the family",
+        "Family savings planners for future goals",
+        "Net worth tracker to monitor household financial health"
+      ],
+      explanation: (q1,q2,q4) =>
+        `You told us your goal is to ${q1}, and your biggest frustration is ${q2} — that's exactly what the Family Edition is built to solve. Since you're ${q4}, we recommend this plan to help you manage household finances, protect your family's future, and stay on top of every bill and goal from one dashboard.`
+    },
+    investors: {
+      title: "The Wealth Blueprint: Investors Edition",
+      link: "https://shadowskrypt.gumroad.com/l/lpkuxu2",
+      bullets: [
+        "Advanced investment tracking across all accounts",
+        "Real-time net worth & wealth analytics dashboard",
+        "Portfolio performance & asset allocation insights",
+        "Long-term wealth-building goal projections"
+      ],
+      explanation: (q1,q2,q4) =>
+        `With a goal to ${q1} and frustration around ${q2}, the Investors Edition is the clear fit for you. Since you're ${q4}, this plan gives you the advanced tracking and analytics needed to grow your portfolio and monitor your wealth with precision — all in a single, organized platform.`
+    }
+  };
+
+  function showResult() {
+    const variation = variationData[answers.q3] || variationData.youth;
+
+    document.getElementById('resultTitle').textContent = variation.title;
+    document.getElementById('resultExplanation').textContent = variation.explanation(answers.q1, answers.q2, answers.q4);
+
+    const bulletList = document.getElementById('resultBullets');
+    bulletList.innerHTML = '';
+    variation.bullets.forEach(b => {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="check">✓</span><span>' + b + '</span>';
+      bulletList.appendChild(li);
+    });
+
+    const cta = document.getElementById('ctaBtn');
+    cta.textContent = `Get My ${variation.title.split(': ')[1]} — $19.99 (50% off)`;
+    cta.onclick = () => { window.location.href = variation.link; };
+
+    document.getElementById('viewOthers').onclick = () => {
+      window.open('https://shadowskrypt.gumroad.com', '_blank');
+    };
+
+    goToScreen('result');
+  }
+</script>
+
+</body>
+</html>
